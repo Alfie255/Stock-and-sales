@@ -1,408 +1,1189 @@
 [
   {
+    "id": "_pb_users_auth_",
+    "listRule": "@request.auth.id != \"\"",
+    "viewRule": "@request.auth.id != \"\"",
+    "createRule": null,
+    "updateRule": "@request.auth.id = id || @request.auth.role = \"owner\"",
+    "deleteRule": "@request.auth.role = \"owner\"",
     "name": "users",
     "type": "auth",
-    "system": false,
     "fields": [
       {
-        "name": "name",
-        "type": "text",
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "help": "",
+        "hidden": false,
+        "id": "text3208210256",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
         "required": true,
-        "presentable": true
+        "system": true,
+        "type": "text"
       },
       {
-        "name": "role",
-        "type": "select",
+        "cost": 0,
+        "help": "",
+        "hidden": true,
+        "id": "password901924565",
+        "max": 0,
+        "min": 8,
+        "name": "password",
+        "pattern": "",
+        "presentable": false,
         "required": true,
+        "system": true,
+        "type": "password"
+      },
+      {
+        "autogeneratePattern": "[a-zA-Z0-9]{50}",
+        "help": "",
+        "hidden": true,
+        "id": "text2504183744",
+        "max": 60,
+        "min": 30,
+        "name": "tokenKey",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "exceptDomains": [],
+        "help": "",
+        "hidden": false,
+        "id": "email3885137012",
+        "name": "email",
+        "onlyDomains": [],
+        "presentable": false,
+        "required": true,
+        "system": true,
+        "type": "email"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "bool1547992806",
+        "name": "emailVisibility",
+        "presentable": false,
+        "required": false,
+        "system": true,
+        "type": "bool"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "bool256245529",
+        "name": "verified",
+        "presentable": false,
+        "required": false,
+        "system": true,
+        "type": "bool"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "text1579384326",
+        "max": 255,
+        "min": 0,
+        "name": "name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "file376926767",
         "maxSelect": 1,
+        "maxSize": 0,
+        "mimeTypes": [
+          "image/jpeg",
+          "image/png",
+          "image/svg+xml",
+          "image/gif",
+          "image/webp"
+        ],
+        "name": "avatar",
+        "presentable": false,
+        "protected": false,
+        "required": false,
+        "system": false,
+        "thumbs": [],
+        "type": "file"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389176",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085495",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "srole0000000000",
+        "maxSelect": 1,
+        "name": "role",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "select",
         "values": [
           "owner",
           "staff"
         ]
       }
     ],
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": null,
-    "updateRule": "@request.auth.id = id || @request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_tokenKey__pb_users_auth_` ON `users` (`tokenKey`)",
+      "CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `users` (`email`) WHERE `email` != ''"
+    ],
+    "system": false,
+    "authRule": "",
+    "manageRule": null,
+    "authAlert": {
+      "enabled": true,
+      "emailTemplate": {
+        "subject": "Login from a new location",
+        "body": "<p>Hello,</p>\n<p>We noticed a login to your {APP_NAME} account from a new location:</p>\n<p><em>{ALERT_INFO}</em></p>\n<p><strong>If this wasn't you, you should immediately change your {APP_NAME} account password to revoke access from all other locations.</strong></p>\n<p>If this was you, you may disregard this email.</p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+      }
+    },
+    "oauth2": {
+      "mappedFields": {
+        "id": "",
+        "name": "name",
+        "username": "",
+        "avatarURL": "avatar"
+      },
+      "enabled": false
+    },
+    "passwordAuth": {
+      "enabled": true,
+      "identityFields": [
+        "email"
+      ]
+    },
+    "mfa": {
+      "enabled": false,
+      "duration": 600,
+      "rule": ""
+    },
+    "otp": {
+      "enabled": false,
+      "duration": 180,
+      "length": 8,
+      "emailTemplate": {
+        "subject": "OTP for {APP_NAME}",
+        "body": "<p>Hello,</p>\n<p>Your one-time password is: <strong>{OTP}</strong></p>\n<p><i>If you didn't ask for the one-time password, you can ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+      }
+    },
+    "authToken": {
+      "duration": 432000
+    },
+    "passwordResetToken": {
+      "duration": 1800
+    },
+    "emailChangeToken": {
+      "duration": 1800
+    },
+    "verificationToken": {
+      "duration": 86400
+    },
+    "fileToken": {
+      "duration": 180
+    },
+    "verificationTemplate": {
+      "subject": "Verify your {APP_NAME} email",
+      "body": "<p>Hello,</p>\n<p>Thank you for joining us at {APP_NAME}.</p>\n<p>Click on the button below to verify your email address.</p>\n<p>\n  <a class=\"btn\" href=\"{APP_URL}/_/#/auth/confirm-verification/{TOKEN}\" target=\"_blank\" rel=\"noopener\">Verify</a>\n</p>\n<p><i>If you didn't recently register, please ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+    },
+    "resetPasswordTemplate": {
+      "subject": "Reset your {APP_NAME} password",
+      "body": "<p>Hello,</p>\n<p>Click on the button below to reset your password.</p>\n<p>\n  <a class=\"btn\" href=\"{APP_URL}/_/#/auth/confirm-password-reset/{TOKEN}\" target=\"_blank\" rel=\"noopener\">Reset password</a>\n</p>\n<p><i>If you didn't ask to reset your password, please ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+    },
+    "confirmEmailChangeTemplate": {
+      "subject": "Confirm your {APP_NAME} new email address",
+      "body": "<p>Hello,</p>\n<p>Click on the button below to confirm your new email address.</p>\n<p>\n  <a class=\"btn\" href=\"{APP_URL}/_/#/auth/confirm-email-change/{TOKEN}\" target=\"_blank\" rel=\"noopener\">Confirm new email</a>\n</p>\n<p><i>If you didn't ask to change your email address, please ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>"
+    }
   },
   {
-    "name": "items",
     "id": "colitems0000001",
-    "type": "base",
-    "system": false,
-    "fields": [
-      {
-        "name": "name",
-        "type": "text",
-        "required": true,
-        "presentable": true
-      },
-      {
-        "name": "category",
-        "type": "text"
-      },
-      {
-        "name": "unit",
-        "type": "text"
-      },
-      {
-        "name": "unit_cost",
-        "type": "number"
-      },
-      {
-        "name": "price",
-        "type": "number"
-      },
-      {
-        "name": "opening_qty",
-        "type": "number"
-      },
-      {
-        "name": "stock_qty",
-        "type": "number"
-      },
-      {
-        "name": "reorder_level",
-        "type": "number"
-      },
-      {
-        "name": "archived",
-        "type": "bool"
-      },
-      {
-        "name": "created",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": false
-      },
-      {
-        "name": "updated",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": true
-      }
-    ],
-    "indexes": [
-      "CREATE UNIQUE INDEX idx_items_name ON items (name)"
-    ],
     "listRule": "@request.auth.id != \"\"",
     "viewRule": "@request.auth.id != \"\"",
     "createRule": "@request.auth.role = \"owner\"",
     "updateRule": "@request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
-  },
-  {
-    "name": "sales",
-    "id": "colsales0000001",
+    "deleteRule": "@request.auth.role = \"owner\"",
+    "name": "items",
     "type": "base",
     "system": false,
     "fields": [
       {
-        "name": "date",
-        "type": "date",
-        "required": true
-      },
-      {
-        "name": "item",
-        "type": "relation",
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text000000010",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
         "required": true,
-        "collectionId": "colitems0000001",
-        "maxSelect": 1,
-        "cascadeDelete": false
-      },
-      {
-        "name": "item_name",
+        "system": true,
         "type": "text"
       },
       {
-        "name": "qty",
-        "type": "number",
-        "required": true
-      },
-      {
-        "name": "unit_price",
-        "type": "number"
-      },
-      {
-        "name": "unit_cost",
-        "type": "number"
-      },
-      {
-        "name": "total",
-        "type": "number"
-      },
-      {
-        "name": "payment_method",
-        "type": "text"
-      },
-      {
-        "name": "note",
-        "type": "text"
-      },
-      {
-        "name": "staff",
-        "type": "text"
-      },
-      {
-        "name": "created",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": false
-      },
-      {
-        "name": "updated",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": true
-      }
-    ],
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
-  },
-  {
-    "name": "stock_in",
-    "id": "colstockin00001",
-    "type": "base",
-    "system": false,
-    "fields": [
-      {
-        "name": "date",
-        "type": "date",
-        "required": true
-      },
-      {
-        "name": "item",
-        "type": "relation",
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tname0000000000",
+        "max": 255,
+        "min": 0,
+        "name": "name",
+        "pattern": "",
+        "presentable": true,
+        "primaryKey": false,
         "required": true,
-        "collectionId": "colitems0000001",
-        "maxSelect": 1,
-        "cascadeDelete": false
-      },
-      {
-        "name": "item_name",
+        "system": false,
         "type": "text"
       },
       {
-        "name": "qty",
-        "type": "number",
-        "required": true
-      },
-      {
-        "name": "unit_cost",
-        "type": "number"
-      },
-      {
-        "name": "supplier",
-        "type": "text"
-      },
-      {
-        "name": "note",
-        "type": "text"
-      },
-      {
-        "name": "staff",
-        "type": "text"
-      },
-      {
-        "name": "created",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": false
-      },
-      {
-        "name": "updated",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": true
-      }
-    ],
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.id != \"\"",
-    "updateRule": "@request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
-  },
-  {
-    "name": "expenses",
-    "id": "colexpens000001",
-    "type": "base",
-    "system": false,
-    "fields": [
-      {
-        "name": "date",
-        "type": "date",
-        "required": true
-      },
-      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tcatego00000000",
+        "max": 255,
+        "min": 0,
         "name": "category",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
         "type": "text"
       },
       {
-        "name": "description",
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tunit0000000000",
+        "max": 50,
+        "min": 0,
+        "name": "unit",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
         "type": "text"
       },
       {
-        "name": "amount",
-        "type": "number",
-        "required": true
+        "help": "",
+        "hidden": false,
+        "id": "nunit0c00000000",
+        "max": null,
+        "min": null,
+        "name": "unit_cost",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
       },
       {
-        "name": "payment_method",
-        "type": "text"
+        "help": "",
+        "hidden": false,
+        "id": "nprice000000000",
+        "max": null,
+        "min": null,
+        "name": "price",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
       },
       {
-        "name": "staff",
-        "type": "text"
+        "help": "",
+        "hidden": false,
+        "id": "nopenin00000000",
+        "max": null,
+        "min": null,
+        "name": "opening_qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
       },
       {
+        "help": "",
+        "hidden": false,
+        "id": "nstock000000000",
+        "max": null,
+        "min": null,
+        "name": "stock_qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nreorde00000000",
+        "max": null,
+        "min": null,
+        "name": "reorder_level",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "barchiv00000000",
+        "name": "archived",
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "bool"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389111",
         "name": "created",
-        "type": "autodate",
         "onCreate": true,
-        "onUpdate": false
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
       },
       {
+        "hidden": false,
+        "id": "autodate3332085412",
         "name": "updated",
-        "type": "autodate",
         "onCreate": true,
-        "onUpdate": true
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
       }
     ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_items_name` ON `items` (`name`)"
+    ]
+  },
+  {
+    "id": "colsales0000001",
     "listRule": "@request.auth.id != \"\"",
     "viewRule": "@request.auth.id != \"\"",
     "createRule": "@request.auth.id != \"\"",
     "updateRule": "@request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
-  },
-  {
-    "name": "adjustments",
-    "id": "coladjust000001",
+    "deleteRule": "@request.auth.role = \"owner\"",
+    "name": "sales",
     "type": "base",
     "system": false,
     "fields": [
       {
-        "name": "date",
-        "type": "date",
-        "required": true
-      },
-      {
-        "name": "item",
-        "type": "relation",
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text000000023",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
         "required": true,
-        "collectionId": "colitems0000001",
-        "maxSelect": 1,
-        "cascadeDelete": false
-      },
-      {
-        "name": "item_name",
+        "system": true,
         "type": "text"
       },
       {
-        "name": "qty",
-        "type": "number",
-        "required": true
+        "help": "",
+        "hidden": false,
+        "id": "ddate0000000001",
+        "max": "",
+        "min": "",
+        "name": "date",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "date"
       },
       {
-        "name": "direction",
-        "type": "select",
-        "required": true,
+        "cascadeDelete": false,
+        "collectionId": "colitems0000001",
+        "help": "",
+        "hidden": false,
+        "id": "ritem0000000001",
         "maxSelect": 1,
+        "minSelect": 0,
+        "name": "item",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "titem0n00000000",
+        "max": 255,
+        "min": 0,
+        "name": "item_name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nqty00000000017",
+        "max": null,
+        "min": null,
+        "name": "qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nunit0p00000000",
+        "max": null,
+        "min": null,
+        "name": "unit_price",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nunit0c00000000",
+        "max": null,
+        "min": null,
+        "name": "unit_cost",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "ntotal000000000",
+        "max": null,
+        "min": null,
+        "name": "total",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tpaymen00000000",
+        "max": 50,
+        "min": 0,
+        "name": "payment_method",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tnote0000000002",
+        "max": 500,
+        "min": 0,
+        "name": "note",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tstaff000000000",
+        "max": 255,
+        "min": 0,
+        "name": "staff",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389124",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085425",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX `idx_sales_date` ON `sales` (`date`)"
+    ]
+  },
+  {
+    "id": "colstockin00001",
+    "listRule": "@request.auth.id != \"\"",
+    "viewRule": "@request.auth.id != \"\"",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.role = \"owner\"",
+    "deleteRule": "@request.auth.role = \"owner\"",
+    "name": "stock_in",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text000000034",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "ddate0000000002",
+        "max": "",
+        "min": "",
+        "name": "date",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "colitems0000001",
+        "help": "",
+        "hidden": false,
+        "id": "ritem0000000002",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "item",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "titem0n00000000",
+        "max": 255,
+        "min": 0,
+        "name": "item_name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nqty00000000030",
+        "max": null,
+        "min": null,
+        "name": "qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nunit0c00000000",
+        "max": null,
+        "min": null,
+        "name": "unit_cost",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tsuppli00000000",
+        "max": 255,
+        "min": 0,
+        "name": "supplier",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tnote0000000003",
+        "max": 500,
+        "min": 0,
+        "name": "note",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tstaff000000000",
+        "max": 255,
+        "min": 0,
+        "name": "staff",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389135",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085436",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": []
+  },
+  {
+    "id": "colexpens000001",
+    "listRule": "@request.auth.id != \"\"",
+    "viewRule": "@request.auth.id != \"\"",
+    "createRule": "@request.auth.id != \"\"",
+    "updateRule": "@request.auth.role = \"owner\"",
+    "deleteRule": "@request.auth.role = \"owner\"",
+    "name": "expenses",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text000000043",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "ddate0000000003",
+        "max": "",
+        "min": "",
+        "name": "date",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tcatego00000000",
+        "max": 100,
+        "min": 0,
+        "name": "category",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tdescri00000000",
+        "max": 500,
+        "min": 0,
+        "name": "description",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "namount00000000",
+        "max": null,
+        "min": null,
+        "name": "amount",
+        "onlyInt": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tpaymen00000000",
+        "max": 50,
+        "min": 0,
+        "name": "payment_method",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tstaff000000000",
+        "max": 255,
+        "min": 0,
+        "name": "staff",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389144",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085445",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE INDEX `idx_expenses_date` ON `expenses` (`date`)"
+    ]
+  },
+  {
+    "id": "coladjust000001",
+    "listRule": "@request.auth.id != \"\"",
+    "viewRule": "@request.auth.id != \"\"",
+    "createRule": "@request.auth.role = \"owner\"",
+    "updateRule": "@request.auth.role = \"owner\"",
+    "deleteRule": "@request.auth.role = \"owner\"",
+    "name": "adjustments",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text000000054",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "ddate0000000004",
+        "max": "",
+        "min": "",
+        "name": "date",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "colitems0000001",
+        "help": "",
+        "hidden": false,
+        "id": "ritem0000000004",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "item",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "titem0n00000000",
+        "max": 255,
+        "min": 0,
+        "name": "item_name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nqty00000000050",
+        "max": null,
+        "min": null,
+        "name": "qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "sdirect00000000",
+        "maxSelect": 1,
+        "name": "direction",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "select",
         "values": [
           "IN",
           "OUT"
         ]
       },
       {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "treason00000000",
+        "max": 255,
+        "min": 0,
         "name": "reason",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
         "type": "text"
       },
       {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tnote0000000005",
+        "max": 500,
+        "min": 0,
         "name": "note",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
         "type": "text"
       },
       {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tstaff000000000",
+        "max": 255,
+        "min": 0,
         "name": "staff",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
         "type": "text"
       },
       {
+        "hidden": false,
+        "id": "autodate2990389155",
         "name": "created",
-        "type": "autodate",
         "onCreate": true,
-        "onUpdate": false
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
       },
       {
+        "hidden": false,
+        "id": "autodate3332085456",
         "name": "updated",
-        "type": "autodate",
         "onCreate": true,
-        "onUpdate": true
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
       }
     ],
-    "listRule": "@request.auth.id != \"\"",
-    "viewRule": "@request.auth.id != \"\"",
-    "createRule": "@request.auth.role = \"owner\"",
-    "updateRule": "@request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
+    "indexes": []
   },
   {
-    "name": "stock_counts",
     "id": "colcounts000001",
-    "type": "base",
-    "system": false,
-    "fields": [
-      {
-        "name": "date",
-        "type": "date",
-        "required": true
-      },
-      {
-        "name": "item",
-        "type": "relation",
-        "required": true,
-        "collectionId": "colitems0000001",
-        "maxSelect": 1,
-        "cascadeDelete": false
-      },
-      {
-        "name": "item_name",
-        "type": "text"
-      },
-      {
-        "name": "system_qty",
-        "type": "number"
-      },
-      {
-        "name": "counted_qty",
-        "type": "number"
-      },
-      {
-        "name": "variance",
-        "type": "number"
-      },
-      {
-        "name": "staff",
-        "type": "text"
-      },
-      {
-        "name": "created",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": false
-      },
-      {
-        "name": "updated",
-        "type": "autodate",
-        "onCreate": true,
-        "onUpdate": true
-      }
-    ],
     "listRule": "@request.auth.id != \"\"",
     "viewRule": "@request.auth.id != \"\"",
     "createRule": null,
     "updateRule": "@request.auth.role = \"owner\"",
-    "deleteRule": "@request.auth.role = \"owner\""
+    "deleteRule": "@request.auth.role = \"owner\"",
+    "name": "stock_counts",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "hidden": false,
+        "id": "text000000064",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "presentable": false,
+        "primaryKey": true,
+        "required": true,
+        "system": true,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "ddate0000000005",
+        "max": "",
+        "min": "",
+        "name": "date",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "date"
+      },
+      {
+        "cascadeDelete": false,
+        "collectionId": "colitems0000001",
+        "help": "",
+        "hidden": false,
+        "id": "ritem0000000005",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "item",
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "type": "relation"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "titem0n00000000",
+        "max": 255,
+        "min": 0,
+        "name": "item_name",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nsystem00000000",
+        "max": null,
+        "min": null,
+        "name": "system_qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "ncounte00000000",
+        "max": null,
+        "min": null,
+        "name": "counted_qty",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "help": "",
+        "hidden": false,
+        "id": "nvarian00000000",
+        "max": null,
+        "min": null,
+        "name": "variance",
+        "onlyInt": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "autogeneratePattern": "",
+        "help": "",
+        "hidden": false,
+        "id": "tstaff000000000",
+        "max": 255,
+        "min": 0,
+        "name": "staff",
+        "pattern": "",
+        "presentable": false,
+        "primaryKey": false,
+        "required": false,
+        "system": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "id": "autodate2990389165",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "id": "autodate3332085466",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "presentable": false,
+        "system": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": []
   }
 ]
