@@ -2,12 +2,25 @@
   "collections": [
     {
       "name": "users",
-      "id": "colusers0000001",
       "type": "auth",
       "system": false,
       "fields": [
-        { "name": "name", "type": "text", "required": true, "presentable": true },
-        { "name": "role", "type": "select", "required": true, "maxSelect": 1, "values": ["owner", "staff"] }
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "presentable": true
+        },
+        {
+          "name": "role",
+          "type": "select",
+          "required": true,
+          "maxSelect": 1,
+          "values": [
+            "owner",
+            "staff"
+          ]
+        }
       ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
@@ -21,19 +34,60 @@
       "type": "base",
       "system": false,
       "fields": [
-        { "name": "name", "type": "text", "required": true, "presentable": true },
-        { "name": "category", "type": "text" },
-        { "name": "unit", "type": "text" },
-        { "name": "unit_cost", "type": "number" },
-        { "name": "price", "type": "number" },
-        { "name": "opening_qty", "type": "number" },
-        { "name": "stock_qty", "type": "number" },
-        { "name": "reorder_level", "type": "number" },
-        { "name": "archived", "type": "bool" },
-        { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
-        { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "presentable": true
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "unit",
+          "type": "text"
+        },
+        {
+          "name": "unit_cost",
+          "type": "number"
+        },
+        {
+          "name": "price",
+          "type": "number"
+        },
+        {
+          "name": "opening_qty",
+          "type": "number"
+        },
+        {
+          "name": "stock_qty",
+          "type": "number"
+        },
+        {
+          "name": "reorder_level",
+          "type": "number"
+        },
+        {
+          "name": "archived",
+          "type": "bool"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": false
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": true
+        }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_items_name ON items (name)"],
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_items_name ON items (name)"
+      ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
       "createRule": "@request.auth.role = \"owner\"",
@@ -46,18 +100,64 @@
       "type": "base",
       "system": false,
       "fields": [
-        { "name": "date", "type": "date", "required": true },
-        { "name": "item", "type": "relation", "required": true, "collectionId": "colitems0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "item_name", "type": "text" },
-        { "name": "qty", "type": "number", "required": true },
-        { "name": "unit_price", "type": "number" },
-        { "name": "unit_cost", "type": "number" },
-        { "name": "total", "type": "number" },
-        { "name": "payment_method", "type": "text" },
-        { "name": "note", "type": "text" },
-        { "name": "user", "type": "relation", "collectionId": "colusers0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
-        { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+        {
+          "name": "date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "item",
+          "type": "relation",
+          "required": true,
+          "collectionId": "colitems0000001",
+          "maxSelect": 1,
+          "cascadeDelete": false
+        },
+        {
+          "name": "item_name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "unit_price",
+          "type": "number"
+        },
+        {
+          "name": "unit_cost",
+          "type": "number"
+        },
+        {
+          "name": "total",
+          "type": "number"
+        },
+        {
+          "name": "payment_method",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "staff",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": false
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": true
+        }
       ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
@@ -71,16 +171,56 @@
       "type": "base",
       "system": false,
       "fields": [
-        { "name": "date", "type": "date", "required": true },
-        { "name": "item", "type": "relation", "required": true, "collectionId": "colitems0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "item_name", "type": "text" },
-        { "name": "qty", "type": "number", "required": true },
-        { "name": "unit_cost", "type": "number" },
-        { "name": "supplier", "type": "text" },
-        { "name": "note", "type": "text" },
-        { "name": "user", "type": "relation", "collectionId": "colusers0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
-        { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+        {
+          "name": "date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "item",
+          "type": "relation",
+          "required": true,
+          "collectionId": "colitems0000001",
+          "maxSelect": 1,
+          "cascadeDelete": false
+        },
+        {
+          "name": "item_name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "unit_cost",
+          "type": "number"
+        },
+        {
+          "name": "supplier",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "staff",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": false
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": true
+        }
       ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
@@ -94,14 +234,44 @@
       "type": "base",
       "system": false,
       "fields": [
-        { "name": "date", "type": "date", "required": true },
-        { "name": "category", "type": "text" },
-        { "name": "description", "type": "text" },
-        { "name": "amount", "type": "number", "required": true },
-        { "name": "payment_method", "type": "text" },
-        { "name": "user", "type": "relation", "collectionId": "colusers0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
-        { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+        {
+          "name": "date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "payment_method",
+          "type": "text"
+        },
+        {
+          "name": "staff",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": false
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": true
+        }
       ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
@@ -115,16 +285,62 @@
       "type": "base",
       "system": false,
       "fields": [
-        { "name": "date", "type": "date", "required": true },
-        { "name": "item", "type": "relation", "required": true, "collectionId": "colitems0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "item_name", "type": "text" },
-        { "name": "qty", "type": "number", "required": true },
-        { "name": "direction", "type": "select", "required": true, "maxSelect": 1, "values": ["IN", "OUT"] },
-        { "name": "reason", "type": "text" },
-        { "name": "note", "type": "text" },
-        { "name": "user", "type": "relation", "collectionId": "colusers0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
-        { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+        {
+          "name": "date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "item",
+          "type": "relation",
+          "required": true,
+          "collectionId": "colitems0000001",
+          "maxSelect": 1,
+          "cascadeDelete": false
+        },
+        {
+          "name": "item_name",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "direction",
+          "type": "select",
+          "required": true,
+          "maxSelect": 1,
+          "values": [
+            "IN",
+            "OUT"
+          ]
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "staff",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": false
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": true
+        }
       ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
@@ -138,15 +354,51 @@
       "type": "base",
       "system": false,
       "fields": [
-        { "name": "date", "type": "date", "required": true },
-        { "name": "item", "type": "relation", "required": true, "collectionId": "colitems0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "item_name", "type": "text" },
-        { "name": "system_qty", "type": "number" },
-        { "name": "counted_qty", "type": "number" },
-        { "name": "variance", "type": "number" },
-        { "name": "user", "type": "relation", "collectionId": "colusers0000001", "maxSelect": 1, "cascadeDelete": false },
-        { "name": "created", "type": "autodate", "onCreate": true, "onUpdate": false },
-        { "name": "updated", "type": "autodate", "onCreate": true, "onUpdate": true }
+        {
+          "name": "date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "item",
+          "type": "relation",
+          "required": true,
+          "collectionId": "colitems0000001",
+          "maxSelect": 1,
+          "cascadeDelete": false
+        },
+        {
+          "name": "item_name",
+          "type": "text"
+        },
+        {
+          "name": "system_qty",
+          "type": "number"
+        },
+        {
+          "name": "counted_qty",
+          "type": "number"
+        },
+        {
+          "name": "variance",
+          "type": "number"
+        },
+        {
+          "name": "staff",
+          "type": "text"
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": false
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "onCreate": true,
+          "onUpdate": true
+        }
       ],
       "listRule": "@request.auth.id != \"\"",
       "viewRule": "@request.auth.id != \"\"",
