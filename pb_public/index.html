@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock &amp; Sales</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
+  header { background: #1e293b; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  header h1 { font-size: 18px; }
+  header .who { font-size: 13px; color: #94a3b8; display: flex; align-items: center; gap: 10px; }
+  header .who button { background: none; border: 1px solid #475569; color: #cbd5e1; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+  nav { display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
+  nav button { flex: 1; padding: 12px 10px; border: 0; background: none; font-size: 14px; color: #64748b; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
+  nav button.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
+  main { padding: 16px; max-width: 760px; margin: 0 auto; padding-bottom: 60px; }
+  section { display: none; }
+  section.active { display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card .label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .panel { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 16px; }
+  .panel h2 { font-size: 15px; margin-bottom: 12px; color: #334155; }
+  label { display: block; font-size: 13px; color: #475569; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
+  .row { display: flex; gap: 10px; } .row > div { flex: 1; }
+  .btn { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn:disabled { opacity: .6; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
+  th { font-size: 12px; color: #64748b; text-transform: uppercase; }
+  td input { padding: 6px; }
+  .muted { color: #64748b; font-size: 13px; }
+  .warn { color: #dc2626; font-weight: 600; }
+  ul.plain { list-style: none; } ul.plain li { padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90%; z-index: 20; }
+  #toast.show { opacity: 1; }
+  #loginScreen { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 16px; }
+  #loginScreen .panel { width: 100%; max-width: 360px; }
+  #loginScreen h1 { font-size: 20px; margin-bottom: 4px; }
+  #loginErr { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" style="display:none">
+  <div class="panel">
+    <h1>Stock &amp; Sales</h1>
+    <p class="muted">Sign in with your team account.</p>
+    <label>Email</label><input id="loginEmail" type="email" autocomplete="username">
+    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn">Sign in</button>
+    <div id="loginErr"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header>
+    <h1>Stock &amp; Sales</h1>
+    <span class="who"><span id="whoami"></span><button id="logoutBtn">Log out</button></span>
+  </header>
+  <nav id="nav">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="sell">Sell</button>
+    <button data-tab="stockin">Stock In</button>
+    <button data-tab="expenses">Expense</button>
+    <button data-tab="count">Count</button>
+    <button data-tab="items">Items</button>
+    <button data-tab="reports">Reports</button>
+  </nav>
+
+  <main>
+    <section id="tab-dashboard" class="active">
+      <div class="cards">
+        <div class="card"><div class="label">Sales today</div><div class="value" id="dSales">–</div></div>
+        <div class="card"><div class="label">Expenses today</div><div class="value" id="dExpenses">–</div></div>
+        <div class="card"><div class="label">Profit today</div><div class="value" id="dProfit">–</div></div>
+        <div class="card"><div class="label">Stock value</div><div class="value" id="dStock">–</div></div>
+      </div>
+      <div class="panel"><h2>Low stock</h2><ul class="plain" id="dLow"><li class="muted">All good.</li></ul></div>
+      <div class="panel"><h2>Recent sales</h2><ul class="plain" id="dRecentSales"></ul></div>
+      <div class="panel"><h2>Recent expenses</h2><ul class="plain" id="dRecentExpenses"></ul></div>
+    </section>
+
+    <section id="tab-sell">
+      <div class="panel"><h2>Record sale</h2>
+        <label>Item</label><select id="sellItem"></select>
+        <div class="row">
+          <div><label>Qty</label><input type="number" id="sellQty" min="0" step="any"></div>
+          <div><label>Unit price</label><input type="number" id="sellPrice" min="0" step="any"></div>
+        </div>
+        <div class="row">
+          <div><label>Date</label><input type="date" id="sellDate"></div>
+          <div><label>Payment</label><select id="sellPay"><option>Cash</option><option>Card</option><option>Mobile Money</option><option>Transfer</option><option>Other</option></select></div>
+        </div>
+        <label>Note (optional)</label><input id="sellNote">
+        <button class="btn" id="sellBtn">Save sale</button>
+      </div>
+    </section>
+
+    <section id="tab-stockin">
+      <div class="panel"><h2>Goods received</h2>
+        <label>Item</label><select id="inItem"></select>
+        <div class="row">
+          <div><label>Qty received</label><input type="number" id="inQty" min="0" step="any"></div>
+          <div><label>Unit cost</label><input type="number" id="inCost" min="0" step="any"></div>
+        </div>
+        <div class="row">
+          <div><label>Date</label><input type="date" id="inDate"></div>
+          <div><label>Supplier</label><input id="inSupplier"></div>
+        </div>
+        <label>Note (optional)</label><input id="inNote">
+        <button class="btn" id="inBtn">Save stock in</button>
+      </div>
+      <div class="panel" id="adjPanel" style="display:none"><h2>Damage / loss / correction (owner)</h2>
+        <label>Item</label><select id="adjItem"></select>
+        <div class="row">
+          <div><label>Qty</label><input type="number" id="adjQty" min="0" step="any"></div>
+          <div><label>Direction</label><select id="adjDir"><option value="OUT">Remove (OUT)</option><option value="IN">Add (IN)</option></select></div>
+        </div>
+        <label>Reason</label><input id="adjReason" placeholder="Damaged, expired, lost...">
+        <button class="btn" id="adjBtn">Save adjustment</button>
+      </div>
+    </section>
+
+    <section id="tab-expenses">
+      <div class="panel"><h2>Record expense</h2>
+        <div class="row">
+          <div><label>Category</label><input id="exCat" list="catList" placeholder="Rent, transport...">
+            <datalist id="catList"><option>Rent</option><option>Utilities</option><option>Transport</option><option>Salaries</option><option>Supplies</option><option>Marketing</option><option>Other</option></datalist></div>
+          <div><label>Amount</label><input type="number" id="exAmount" min="0" step="any"></div>
+        </div>
+        <div class="row">
+          <div><label>Date</label><input type="date" id="exDate"></div>
+          <div><label>Payment</label><select id="exPay"><option>Cash</option><option>Card</option><option>Mobile Money</option><option>Transfer</option><option>Other</option></select></div>
+        </div>
+        <label>Description</label><input id="exDesc">
+        <button class="btn" id="exBtn">Save expense</button>
+      </div>
+    </section>
+
+    <section id="tab-count">
+      <div class="panel">
+        <h2>Stock count</h2>
+        <label>Count date</label><input type="date" id="countDate">
+        <p class="muted" style="margin:8px 0">Enter counted quantities. Blank = skip. Saving logs the count and applies variances as corrections.</p>
+        <div style="overflow-x:auto"><table id="countTable"></table></div>
+        <button class="btn" id="countBtn">Save count &amp; apply</button>
+      </div>
+    </section>
+
+    <section id="tab-items">
+      <div class="panel" id="addItemPanel" style="display:none"><h2>Add item (owner)</h2>
+        <label>Name</label><input id="itName">
+        <div class="row">
+          <div><label>Category</label><input id="itCat"></div>
+          <div><label>Unit</label><input id="itUnit" placeholder="pcs, kg, box..."></div>
+        </div>
+        <div class="row">
+          <div><label>Unit cost</label><input type="number" id="itCost" min="0" step="any"></div>
+          <div><label>Selling price</label><input type="number" id="itPrice" min="0" step="any"></div>
+        </div>
+        <div class="row">
+          <div><label>Opening stock</label><input type="number" id="itOpen" min="0" step="any"></div>
+          <div><label>Reorder level</label><input type="number" id="itReorder" min="0" step="any"></div>
+        </div>
+        <button class="btn" id="itBtn">Add item</button>
+      </div>
+      <div class="panel"><h2>Items</h2>
+        <div style="overflow-x:auto"><table id="itemTable"></table></div>
+      </div>
+    </section>
+
+    <section id="tab-reports">
+      <div class="panel">
+        <h2>Day report</h2>
+        <label>Date</label><input type="date" id="repDate">
+        <div class="cards" style="margin-top:12px">
+          <div class="card"><div class="label">Sales</div><div class="value" id="rSales">–</div></div>
+          <div class="card"><div class="label">Cost of goods</div><div class="value" id="rCost">–</div></div>
+          <div class="card"><div class="label">Expenses</div><div class="value" id="rExpenses">–</div></div>
+          <div class="card"><div class="label">Net profit</div><div class="value" id="rProfit">–</div></div>
+        </div>
+        <h2 style="margin-top:16px">Sales by team member</h2>
+        <div style="overflow-x:auto"><table id="repStaff"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+var API = location.origin;
+var token = localStorage.getItem('ss_token') || '';
+var USER = null;
+try { USER = JSON.parse(localStorage.getItem('ss_user') || 'null'); } catch (err) { USER = null; }
+
+var S = { items: [], users: {} };
+
+function $(id) { return document.getElementById(id); }
+
+function toast(msg, bad) {
+  var t = $('toast');
+  t.textContent = msg;
+  t.style.background = bad ? '#dc2626' : '#0f172a';
+  t.className = 'show';
+  setTimeout(function () { t.className = ''; }, 3500);
+}
+
+function money(n) {
+  return Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function todayStr(offsetDays) {
+  var d = new Date();
+  if (offsetDays) d.setDate(d.getDate() + offsetDays);
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+function busy(on) {
+  document.querySelectorAll('.btn').forEach(function (b) { b.disabled = on; });
+}
+
+function fail(err) {
+  busy(false);
+  toast(err && err.message ? err.message : 'Something went wrong', true);
+  if (err && err.authRequired) showLogin();
+}
+
+function req(path, opts) {
+  opts = opts || {};
+  return fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': token } : {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function (res) {
+    return res.json().catch(function () { return {}; }).then(function (data) {
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) data.authRequired = true;
+        throw data;
+      }
+      return data;
+    });
+  });
+}
+
+function list(col, params) {
+  var q = Object.keys(params || {}).map(function (k) {
+    return k + '=' + encodeURIComponent(params[k]);
+  }).join('&');
+  return req('/api/collections/' + col + '/records' + (q ? '?' + q : ''));
+}
+
+function create(col, body) {
+  return req('/api/collections/' + col + '/records', { method: 'POST', body: body });
+}
+
+function pbDate(dateStr) {
+  return (dateStr || todayStr()) + ' 00:00:00.000Z';
+}
+
+// ---------- auth ----------
+
+function showLogin() {
+  $('app').style.display = 'none';
+  $('loginScreen').style.display = 'flex';
+}
+
+function showApp() {
+  $('loginScreen').style.display = 'none';
+  $('app').style.display = 'block';
+  $('whoami').textContent = (USER && USER.name ? USER.name : '') + (USER && USER.role === 'owner' ? ' (owner)' : '');
+  var owner = USER && USER.role === 'owner';
+  $('adjPanel').style.display = owner ? 'block' : 'none';
+  $('addItemPanel').style.display = owner ? 'block' : 'none';
+  ['sellDate', 'inDate', 'exDate'].forEach(function (id) { $(id).value = todayStr(); });
+  $('countDate').value = todayStr();
+  $('repDate').value = todayStr();
+  loadAll();
+}
+
+$('loginBtn').addEventListener('click', function () {
+  var email = $('loginEmail').value.trim();
+  var pass = $('loginPass').value;
+  if (!email || !pass) { $('loginErr').textContent = 'Enter your email and password.'; return; }
+  $('loginBtn').disabled = true;
+  req('/api/collections/users/auth-with-password', { method: 'POST', body: { identity: email, password: pass } })
+    .then(function (res) {
+      token = res.token;
+      USER = res.record;
+      localStorage.setItem('ss_token', token);
+      localStorage.setItem('ss_user', JSON.stringify(USER));
+      $('loginErr').textContent = '';
+      $('loginPass').value = '';
+      $('loginBtn').disabled = false;
+      showApp();
+    })
+    .catch(function (err) {
+      $('loginBtn').disabled = false;
+      $('loginErr').textContent = (err && err.message) ? err.message : 'Login failed.';
+    });
+});
+
+$('logoutBtn').addEventListener('click', function () {
+  token = ''; USER = null;
+  localStorage.removeItem('ss_token');
+  localStorage.removeItem('ss_user');
+  showLogin();
+});
+
+// ---------- data loading ----------
+
+function loadAll() {
+  busy(true);
+  return Promise.all([
+    list('items', { filter: 'archived = false', sort: 'name', perPage: 500 }),
+    list('users', { perPage: 100 })
+  ]).then(function (res) {
+    S.items = res[0].items;
+    S.users = {};
+    res[1].items.forEach(function (u) { S.users[u.id] = u.name || u.email; });
+    fillSelects();
+    renderItems();
+    renderCount();
+    busy(false);
+    return Promise.all([renderDashboard(), renderReport()]);
+  }).catch(fail);
+}
+
+function fillSelects() {
+  ['sellItem', 'inItem', 'adjItem'].forEach(function (id) {
+    var sel = $(id);
+    var cur = sel.value;
+    sel.innerHTML = S.items.map(function (it) {
+      return '<option value="' + it.id + '" data-price="' + it.price + '">' + esc(it.name) + ' (' + it.stock_qty + ' ' + esc(it.unit || '') + ')</option>';
+    }).join('');
+    if (cur) sel.value = cur;
+  });
+  onSellItemChange();
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function userName(id) { return S.users[id] || '—'; }
+
+// ---------- dashboard ----------
+
+function dayFilter(field, dateStr) {
+  return '(' + field + ' >= "' + dateStr + ' 00:00:00.000Z" && ' + field + ' < "' + dateStr + ' 23:59:59.999Z")';
+}
+
+function renderDashboard() {
+  var day = todayStr();
+  return Promise.all([
+    list('sales', { filter: dayFilter('date', day), perPage: 500 }),
+    list('expenses', { filter: dayFilter('date', day), perPage: 500 }),
+    list('sales', { sort: '-created', perPage: 8 }),
+    list('expenses', { sort: '-created', perPage: 8 })
+  ]).then(function (res) {
+    var sales = res[0].items, expenses = res[1].items;
+    var salesTotal = 0, costTotal = 0, expTotal = 0, stockValue = 0;
+    sales.forEach(function (s) { salesTotal += Number(s.total) || 0; costTotal += (Number(s.qty) || 0) * (Number(s.unit_cost) || 0); });
+    expenses.forEach(function (x) { expTotal += Number(x.amount) || 0; });
+    S.items.forEach(function (it) { stockValue += (Number(it.stock_qty) || 0) * (Number(it.unit_cost) || 0); });
+    $('dSales').textContent = money(salesTotal);
+    $('dExpenses').textContent = money(expTotal);
+    $('dProfit').textContent = money(salesTotal - costTotal - expTotal);
+    $('dStock').textContent = money(stockValue);
+
+    var low = S.items.filter(function (it) { return it.stock_qty <= (it.reorder_level || 0); });
+    $('dLow').innerHTML = low.length
+      ? low.map(function (it) { return '<li><span>' + esc(it.name) + '</span><span class="warn">' + it.stock_qty + ' ' + esc(it.unit || '') + ' left</span></li>'; }).join('')
+      : '<li class="muted">All good.</li>';
+
+    $('dRecentSales').innerHTML = res[2].items.length
+      ? res[2].items.map(function (s) {
+          return '<li><span>' + (s.date || '').slice(0, 10) + ' · ' + esc(s.item_name) + ' × ' + s.qty + ' · ' + esc(userName(s.user)) + '</span><span>' + money(s.total) + '</span></li>';
+        }).join('')
+      : '<li class="muted">No sales yet.</li>';
+
+    $('dRecentExpenses').innerHTML = res[3].items.length
+      ? res[3].items.map(function (x) {
+          return '<li><span>' + (x.date || '').slice(0, 10) + ' · ' + esc(x.category || 'Other') + ' · ' + esc(userName(x.user)) + '</span><span>' + money(x.amount) + '</span></li>';
+        }).join('')
+      : '<li class="muted">No expenses yet.</li>';
+  });
+}
+
+// ---------- forms ----------
+
+function onSellItemChange() {
+  var sel = $('sellItem');
+  var opt = sel.options[sel.selectedIndex];
+  if (opt) $('sellPrice').value = opt.getAttribute('data-price');
+}
+
+function submitSell() {
+  var itemId = $('sellItem').value, qty = $('sellQty').value;
+  if (!itemId || !qty) return toast('Choose an item and quantity', true);
+  busy(true);
+  create('sales', {
+    item: itemId,
+    qty: Number(qty),
+    unit_price: $('sellPrice').value ? Number($('sellPrice').value) : 0,
+    payment_method: $('sellPay').value,
+    note: $('sellNote').value,
+    date: pbDate($('sellDate').value)
+  }).then(function () {
+    $('sellQty').value = ''; $('sellNote').value = '';
+    return loadAll();
+  }).then(function () { busy(false); toast('Sale saved'); }).catch(fail);
+}
+
+function submitStockIn() {
+  var itemId = $('inItem').value, qty = $('inQty').value;
+  if (!itemId || !qty) return toast('Choose an item and quantity', true);
+  busy(true);
+  create('stock_in', {
+    item: itemId,
+    qty: Number(qty),
+    unit_cost: $('inCost').value ? Number($('inCost').value) : 0,
+    supplier: $('inSupplier').value,
+    note: $('inNote').value,
+    date: pbDate($('inDate').value)
+  }).then(function () {
+    $('inQty').value = ''; $('inCost').value = ''; $('inSupplier').value = ''; $('inNote').value = '';
+    return loadAll();
+  }).then(function () { busy(false); toast('Stock in saved'); }).catch(fail);
+}
+
+function submitAdjust() {
+  var itemId = $('adjItem').value, qty = $('adjQty').value;
+  if (!itemId || !qty) return toast('Choose an item and quantity', true);
+  busy(true);
+  create('adjustments', {
+    item: itemId,
+    qty: Number(qty),
+    direction: $('adjDir').value,
+    reason: $('adjReason').value,
+    date: pbDate(todayStr())
+  }).then(function () {
+    $('adjQty').value = ''; $('adjReason').value = '';
+    return loadAll();
+  }).then(function () { busy(false); toast('Adjustment saved'); }).catch(fail);
+}
+
+function submitExpense() {
+  if (!$('exAmount').value) return toast('Enter an amount', true);
+  busy(true);
+  create('expenses', {
+    category: $('exCat').value || 'Other',
+    description: $('exDesc').value,
+    amount: Number($('exAmount').value),
+    payment_method: $('exPay').value,
+    date: pbDate($('exDate').value)
+  }).then(function () {
+    $('exAmount').value = ''; $('exDesc').value = ''; $('exCat').value = '';
+    return loadAll();
+  }).then(function () { busy(false); toast('Expense saved'); }).catch(fail);
+}
+
+function submitItem() {
+  if (!$('itName').value) return toast('Enter an item name', true);
+  var opening = Number($('itOpen').value) || 0;
+  busy(true);
+  create('items', {
+    name: $('itName').value,
+    category: $('itCat').value,
+    unit: $('itUnit').value,
+    unit_cost: Number($('itCost').value) || 0,
+    price: Number($('itPrice').value) || 0,
+    opening_qty: opening,
+    stock_qty: opening,
+    reorder_level: Number($('itReorder').value) || 0
+  }).then(function () {
+    ['itName', 'itCat', 'itUnit', 'itCost', 'itPrice', 'itOpen', 'itReorder'].forEach(function (id) { $(id).value = ''; });
+    return loadAll();
+  }).then(function () { busy(false); toast('Item added'); }).catch(fail);
+}
+
+// ---------- stock count ----------
+
+function renderCount() {
+  $('countTable').innerHTML = '<tr><th>Item</th><th>System</th><th>Counted</th></tr>' +
+    S.items.map(function (it) {
+      return '<tr><td>' + esc(it.name) + '</td><td>' + it.stock_qty + '</td><td><input type="number" min="0" step="any" data-item="' + it.id + '" style="width:90px"></td></tr>';
+    }).join('');
+}
+
+function submitCount() {
+  var lines = [];
+  document.querySelectorAll('#countTable input').forEach(function (inp) {
+    if (inp.value !== '') lines.push({ item: inp.getAttribute('data-item'), counted: inp.value });
+  });
+  if (!lines.length) return toast('Enter at least one counted quantity', true);
+  busy(true);
+  req('/api/stock-counts/apply', { method: 'POST', body: { date: pbDate($('countDate').value), lines: lines } })
+    .then(function (res) {
+      return loadAll().then(function () {
+        busy(false);
+        toast(res.variances.length
+          ? 'Count saved. ' + res.variances.map(function (v) { return v.name + ': ' + (v.variance > 0 ? '+' : '') + v.variance; }).join(', ')
+          : 'Count saved — no variances.');
+      });
+    })
+    .catch(fail);
+}
+
+// ---------- items & reports ----------
+
+function renderItems() {
+  $('itemTable').innerHTML = '<tr><th>Name</th><th>Stock</th><th>Price</th><th>Cost</th></tr>' +
+    S.items.map(function (it) {
+      return '<tr><td>' + esc(it.name) + '</td><td>' + it.stock_qty + ' ' + esc(it.unit || '') + '</td><td>' + money(it.price) + '</td><td>' + money(it.unit_cost) + '</td></tr>';
+    }).join('');
+}
+
+function renderReport() {
+  var day = $('repDate').value || todayStr();
+  return Promise.all([
+    list('sales', { filter: dayFilter('date', day), perPage: 500 }),
+    list('expenses', { filter: dayFilter('date', day), perPage: 500 })
+  ]).then(function (res) {
+    var sales = res[0].items, expenses = res[1].items;
+    var salesTotal = 0, costTotal = 0, expTotal = 0;
+    var byStaff = {};
+    sales.forEach(function (s) {
+      salesTotal += Number(s.total) || 0;
+      costTotal += (Number(s.qty) || 0) * (Number(s.unit_cost) || 0);
+      var n = userName(s.user);
+      byStaff[n] = (byStaff[n] || 0) + (Number(s.total) || 0);
+    });
+    expenses.forEach(function (x) { expTotal += Number(x.amount) || 0; });
+    $('rSales').textContent = money(salesTotal);
+    $('rCost').textContent = money(costTotal);
+    $('rExpenses').textContent = money(expTotal);
+    $('rProfit').textContent = money(salesTotal - costTotal - expTotal);
+
+    var staffRows = Object.keys(byStaff).sort(function (a, b) { return byStaff[b] - byStaff[a]; });
+    $('repStaff').innerHTML = '<tr><th>Team member</th><th>Sales</th></tr>' + (
+      staffRows.length
+        ? staffRows.map(function (n) { return '<tr><td>' + esc(n) + '</td><td>' + money(byStaff[n]) + '</td></tr>'; }).join('')
+        : '<tr><td class="muted">No sales on this date.</td><td></td></tr>');
+  });
+}
+
+// ---------- wiring ----------
+
+$('nav').addEventListener('click', function (e) {
+  if (e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#nav button').forEach(function (b) { b.classList.remove('active'); });
+  document.querySelectorAll('section').forEach(function (s) { s.classList.remove('active'); });
+  e.target.classList.add('active');
+  $('tab-' + e.target.getAttribute('data-tab')).classList.add('active');
+});
+
+$('sellItem').addEventListener('change', onSellItemChange);
+$('sellBtn').addEventListener('click', submitSell);
+$('inBtn').addEventListener('click', submitStockIn);
+$('adjBtn').addEventListener('click', submitAdjust);
+$('exBtn').addEventListener('click', submitExpense);
+$('itBtn').addEventListener('click', submitItem);
+$('countBtn').addEventListener('click', submitCount);
+$('repDate').addEventListener('change', function () { renderReport().catch(fail); });
+
+if (token && USER) { showApp(); } else { showLogin(); }
+</script>
+</body>
+</html>
