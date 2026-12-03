@@ -10,7 +10,7 @@ schema.json            database schema (import once through the admin UI)
 
 ## Quick start (any OS)
 
-1. **Download PocketBase** (v0.23 or newer) from [pocketbase.io](https://pocketbase.io/) and unzip it into this folder, next to `pb_hooks/` and `pb_public/`.
+1. **Download PocketBase** (v0.40 or newer — the app is tested against v0.40.6) from [pocketbase.io](https://pocketbase.io/) and unzip it into this folder, next to `pb_hooks/` and `pb_public/`.
 
 2. **Start the server**
    - macOS/Linux: `./pocketbase serve`
