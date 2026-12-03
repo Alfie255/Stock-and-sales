@@ -200,7 +200,7 @@ var token = localStorage.getItem('ss_token') || '';
 var USER = null;
 try { USER = JSON.parse(localStorage.getItem('ss_user') || 'null'); } catch (err) { USER = null; }
 
-var S = { items: [], users: {} };
+var S = { items: [] };
 
 function $(id) { return document.getElementById(id); }
 
@@ -317,13 +317,8 @@ $('logoutBtn').addEventListener('click', function () {
 
 function loadAll() {
   busy(true);
-  return Promise.all([
-    list('items', { filter: 'archived = false', sort: 'name', perPage: 500 }),
-    list('users', { perPage: 100 })
-  ]).then(function (res) {
-    S.items = res[0].items;
-    S.users = {};
-    res[1].items.forEach(function (u) { S.users[u.id] = u.name || u.email; });
+  return list('items', { filter: 'archived = false', sort: 'name', perPage: 500 }).then(function (res) {
+    S.items = res.items;
     fillSelects();
     renderItems();
     renderCount();
@@ -349,8 +344,6 @@ function esc(s) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
 }
-
-function userName(id) { return S.users[id] || '—'; }
 
 // ---------- dashboard ----------
 
@@ -383,13 +376,13 @@ function renderDashboard() {
 
     $('dRecentSales').innerHTML = res[2].items.length
       ? res[2].items.map(function (s) {
-          return '<li><span>' + (s.date || '').slice(0, 10) + ' · ' + esc(s.item_name) + ' × ' + s.qty + ' · ' + esc(userName(s.user)) + '</span><span>' + money(s.total) + '</span></li>';
+          return '<li><span>' + (s.date || '').slice(0, 10) + ' · ' + esc(s.item_name) + ' × ' + s.qty + ' · ' + esc(s.staff || '') + '</span><span>' + money(s.total) + '</span></li>';
         }).join('')
       : '<li class="muted">No sales yet.</li>';
 
     $('dRecentExpenses').innerHTML = res[3].items.length
       ? res[3].items.map(function (x) {
-          return '<li><span>' + (x.date || '').slice(0, 10) + ' · ' + esc(x.category || 'Other') + ' · ' + esc(userName(x.user)) + '</span><span>' + money(x.amount) + '</span></li>';
+          return '<li><span>' + (x.date || '').slice(0, 10) + ' · ' + esc(x.category || 'Other') + ' · ' + esc(x.staff || '') + '</span><span>' + money(x.amount) + '</span></li>';
         }).join('')
       : '<li class="muted">No expenses yet.</li>';
   });
@@ -536,7 +529,7 @@ function renderReport() {
     sales.forEach(function (s) {
       salesTotal += Number(s.total) || 0;
       costTotal += (Number(s.qty) || 0) * (Number(s.unit_cost) || 0);
-      var n = userName(s.user);
+      var n = s.staff || '—';
       byStaff[n] = (byStaff[n] || 0) + (Number(s.total) || 0);
     });
     expenses.forEach(function (x) { expTotal += Number(x.amount) || 0; });
