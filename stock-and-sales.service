@@ -1,0 +1,36 @@
+# Systemd service so Stock & Sales starts automatically when the server
+# machine boots and restarts itself if it crashes. (Linux only.)
+#
+# One-time install:
+#   1. Put the app folder in a fixed location, e.g.:
+#        sudo mv ~/Stock-and-sales /opt/stock-and-sales
+#   2. Edit the User= line below to your Linux username.
+#   3. sudo cp stock-and-sales.service /etc/systemd/system/
+#   4. sudo systemctl daemon-reload
+#   5. sudo systemctl enable --now stock-and-sales
+#
+# Useful commands:
+#   systemctl status stock-and-sales     # is it running?
+#   journalctl -u stock-and-sales -f     # live logs
+#   sudo systemctl restart stock-and-sales
+
+[Unit]
+Description=Stock & Sales (PocketBase)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Run as a normal user, NOT root - change this to your username:
+User=shop
+WorkingDirectory=/opt/stock-and-sales
+ExecStart=/opt/stock-and-sales/pocketbase serve --http 0.0.0.0:8090
+Restart=always
+RestartSec=5
+
+# Basic hardening
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

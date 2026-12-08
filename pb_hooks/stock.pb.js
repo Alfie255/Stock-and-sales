@@ -125,6 +125,22 @@ onRecordCreateRequest(function (e) {
     e.next();
 }, 'expenses');
 
+// ---------------- USERS ----------------
+// Users may edit their own profile (name, avatar, password), but nobody may
+// grant themselves a different role through the API. Role changes are only
+// made by the owner editing another user, or by a superuser in the dashboard.
+
+onRecordUpdateRequest(function (e) {
+    if (!e.auth || e.auth.collection().name === '_superusers') {
+        e.next();
+        return;
+    }
+    if (e.auth.id === e.record.id && e.record.getString('role') !== e.auth.getString('role')) {
+        throw new BadRequestError('You cannot change your own role');
+    }
+    e.next();
+}, 'users');
+
 // ---------------- STOCK COUNT ----------------
 // Counts are created server-side only (the collection createRule is locked),
 // so variances and corrections are applied atomically in one transaction.

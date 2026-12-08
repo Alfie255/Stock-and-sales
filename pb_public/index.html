@@ -72,6 +72,12 @@
   #loginScreen .panel { width: 100%; max-width: 360px; }
   #loginScreen h1 { font-size: 20px; margin-bottom: 4px; }
   #loginErr { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 16px; }
+  .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+  .modal-back.open { display: flex; }
+  .modal { background: var(--panel); color: var(--text); border-radius: 10px; padding: 16px; width: 100%; max-width: 360px; box-shadow: 0 20px 50px var(--shadow); }
+  .modal h2 { font-size: 15px; margin-bottom: 4px; color: var(--text); }
+  .modal .btn.secondary { background: var(--muted); margin-top: 8px; }
+  #passErr { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 16px; }
   @media (max-width: 640px) {
     nav { position: fixed; bottom: 0; left: 0; right: 0; border-bottom: 0; border-top: 1px solid var(--border); z-index: 15; padding-bottom: env(safe-area-inset-bottom); }
     nav button { padding: 10px 4px; font-size: 12px; border-bottom: 0; border-top: 3px solid transparent; }
@@ -101,7 +107,7 @@
 <div id="app" style="display:none">
   <header>
     <h1>Stock &amp; Sales</h1>
-    <span class="who"><span id="whoami"></span><button id="logoutBtn">Log out</button></span>
+    <span class="who"><span id="whoami"></span><button id="passBtnOpen">Password</button><button id="logoutBtn">Log out</button></span>
   </header>
   <nav id="nav">
     <button data-tab="dashboard" class="active">Dashboard</button>
@@ -248,6 +254,18 @@
 </div>
 
 <div id="toast"></div>
+
+<div class="modal-back" id="passModal">
+  <div class="modal">
+    <h2>Change my password</h2>
+    <label>Current password</label><input type="password" id="passOld" autocomplete="current-password">
+    <label>New password (min 8 characters)</label><input type="password" id="passNew" autocomplete="new-password">
+    <label>Repeat new password</label><input type="password" id="passNew2" autocomplete="new-password">
+    <button class="btn" id="passBtn">Save new password</button>
+    <button class="btn secondary" id="passCancelBtn">Cancel</button>
+    <div id="passErr"></div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -664,6 +682,40 @@ function renderReport() {
         : '<tr><td class="muted">No sales on this date.</td><td></td></tr>');
   });
 }
+
+// ---------- change password ----------
+
+function openPassModal() {
+  ['passOld', 'passNew', 'passNew2'].forEach(function (id) { $(id).value = ''; });
+  $('passErr').textContent = '';
+  $('passModal').classList.add('open');
+  $('passOld').focus();
+}
+
+$('passBtnOpen').addEventListener('click', openPassModal);
+$('passCancelBtn').addEventListener('click', function () { $('passModal').classList.remove('open'); });
+$('passModal').addEventListener('click', function (e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+$('passBtn').addEventListener('click', function () {
+  var oldP = $('passOld').value, p1 = $('passNew').value, p2 = $('passNew2').value;
+  if (!oldP || !p1 || !p2) { $('passErr').textContent = 'Fill in all three fields.'; return; }
+  if (p1 !== p2) { $('passErr').textContent = 'New passwords do not match.'; return; }
+  if (p1.length < 8) { $('passErr').textContent = 'New password must be at least 8 characters.'; return; }
+  $('passBtn').disabled = true;
+  req('/api/collections/users/records/' + USER.id, {
+    method: 'PATCH',
+    body: { oldPassword: oldP, password: p1, passwordConfirm: p2 }
+  }).then(function () {
+    $('passBtn').disabled = false;
+    $('passModal').classList.remove('open');
+    toast('Password changed');
+  }).catch(function (err) {
+    $('passBtn').disabled = false;
+    $('passErr').textContent = (err && err.message) ? err.message : 'Could not change password.';
+  });
+});
 
 // ---------- wiring ----------
 
