@@ -2,45 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e293b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stock&Sales">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Stock &amp; Sales</title>
 <style>
+  :root {
+    --bg: #f1f5f9; --panel: #fff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+    --header: #1e293b; --header-fg: #fff; --header-sub: #94a3b8; --accent: #2563eb;
+    --danger: #dc2626; --input-bg: #fff; --input-border: #cbd5e1; --nav: #fff;
+    --shadow: rgba(0,0,0,.08); --badge-bg: #fee2e2; --toast: #0f172a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --panel: #101a2d; --text: #e2e8f0; --muted: #94a3b8; --border: #22304a;
+      --header: #0f172a; --header-sub: #94a3b8; --accent: #3b82f6;
+      --input-bg: #0f172a; --input-border: #334155; --nav: #101a2d;
+      --shadow: rgba(0,0,0,.45); --badge-bg: rgba(220,38,38,.2); --toast: #1e293b;
+    }
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #0f172a; }
-  header { background: #1e293b; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--header); color: var(--header-fg); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   header h1 { font-size: 18px; }
-  header .who { font-size: 13px; color: #94a3b8; display: flex; align-items: center; gap: 10px; }
-  header .who button { background: none; border: 1px solid #475569; color: #cbd5e1; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
-  nav { display: flex; background: #fff; border-bottom: 1px solid #e2e8f0; overflow-x: auto; }
-  nav button { flex: 1; padding: 12px 10px; border: 0; background: none; font-size: 14px; color: #64748b; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; }
-  nav button.active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
+  header .who { font-size: 13px; color: var(--header-sub); display: flex; align-items: center; gap: 10px; }
+  header .who button { background: none; border: 1px solid #475569; color: #cbd5e1; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  nav { display: flex; background: var(--nav); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  nav button { flex: 1; padding: 12px 10px; border: 0; background: none; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; min-height: 44px; }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
   main { padding: 16px; max-width: 760px; margin: 0 auto; padding-bottom: 60px; }
   section { display: none; }
   section.active { display: block; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .card { background: #fff; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card .label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px var(--shadow); }
+  .card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
   .card .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .panel { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 16px; }
-  .panel h2 { font-size: 15px; margin-bottom: 12px; color: #334155; }
-  label { display: block; font-size: 13px; color: #475569; margin: 10px 0 4px; }
-  input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
+  .panel { background: var(--panel); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px var(--shadow); margin-bottom: 16px; }
+  .panel h2 { font-size: 15px; margin-bottom: 12px; color: var(--text); }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--input-border); border-radius: 8px; font-size: 16px; background: var(--input-bg); color: var(--text); }
   .row { display: flex; gap: 10px; } .row > div { flex: 1; }
-  .btn { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn { width: 100%; margin-top: 16px; padding: 14px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; min-height: 48px; }
   .btn:disabled { opacity: .6; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
-  th { font-size: 12px; color: #64748b; text-transform: uppercase; }
-  td input { padding: 6px; }
-  .muted { color: #64748b; font-size: 13px; }
-  .warn { color: #dc2626; font-weight: 600; }
-  ul.plain { list-style: none; } ul.plain li { padding: 6px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; }
-  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90%; z-index: 20; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+  td input { padding: 8px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .warn { color: var(--danger); font-weight: 600; }
+  .badge { display: inline-block; background: var(--badge-bg); color: var(--danger); border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; margin-left: 6px; }
+  ul.plain { list-style: none; } ul.plain li { padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 14px; display: flex; justify-content: space-between; gap: 10px; }
+  .combo { position: relative; }
+  .combo .drop { position: absolute; top: 100%; left: 0; right: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 24px var(--shadow); z-index: 30; max-height: 240px; overflow-y: auto; display: none; }
+  .combo .drop.open { display: block; }
+  .combo .opt { padding: 11px 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; border-bottom: 1px solid var(--border); min-height: 44px; }
+  .combo .opt:last-child { border-bottom: 0; }
+  .combo .opt .sub { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .combo .selinfo { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--toast); color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90%; z-index: 40; border: 1px solid var(--border); }
   #toast.show { opacity: 1; }
   #loginScreen { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 16px; }
   #loginScreen .panel { width: 100%; max-width: 360px; }
   #loginScreen h1 { font-size: 20px; margin-bottom: 4px; }
-  #loginErr { color: #dc2626; font-size: 13px; margin-top: 10px; min-height: 16px; }
+  #loginErr { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 16px; }
+  @media (max-width: 640px) {
+    nav { position: fixed; bottom: 0; left: 0; right: 0; border-bottom: 0; border-top: 1px solid var(--border); z-index: 15; padding-bottom: env(safe-area-inset-bottom); }
+    nav button { padding: 10px 4px; font-size: 12px; border-bottom: 0; border-top: 3px solid transparent; }
+    nav button.active { border-top-color: var(--accent); border-bottom: 0; }
+    main { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+    header { position: sticky; top: 0; z-index: 10; padding: 12px; }
+    header h1 { font-size: 16px; }
+    header .who { font-size: 12px; }
+    .card .value { font-size: 18px; }
+    #toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
@@ -86,10 +128,15 @@
 
     <section id="tab-sell">
       <div class="panel"><h2>Record sale</h2>
-        <label>Item</label><select id="sellItem"></select>
+        <label>Item</label>
+        <div class="combo">
+          <input id="sellItemSearch" placeholder="Tap to search items..." autocomplete="off" enterkeyhint="done">
+          <div class="drop" id="sellDrop"></div>
+          <div class="selinfo" id="sellInfo">No item selected</div>
+        </div>
         <div class="row">
-          <div><label>Qty</label><input type="number" id="sellQty" min="0" step="any"></div>
-          <div><label>Unit price</label><input type="number" id="sellPrice" min="0" step="any"></div>
+          <div><label>Qty</label><input type="number" id="sellQty" min="0" step="any" inputmode="decimal"></div>
+          <div><label>Unit price</label><input type="number" id="sellPrice" min="0" step="any" inputmode="decimal"></div>
         </div>
         <div class="row">
           <div><label>Date</label><input type="date" id="sellDate"></div>
@@ -102,10 +149,15 @@
 
     <section id="tab-stockin">
       <div class="panel"><h2>Goods received</h2>
-        <label>Item</label><select id="inItem"></select>
+        <label>Item</label>
+        <div class="combo">
+          <input id="inItemSearch" placeholder="Tap to search items..." autocomplete="off" enterkeyhint="done">
+          <div class="drop" id="inDrop"></div>
+          <div class="selinfo" id="inInfo">No item selected</div>
+        </div>
         <div class="row">
-          <div><label>Qty received</label><input type="number" id="inQty" min="0" step="any"></div>
-          <div><label>Unit cost</label><input type="number" id="inCost" min="0" step="any"></div>
+          <div><label>Qty received</label><input type="number" id="inQty" min="0" step="any" inputmode="decimal"></div>
+          <div><label>Unit cost</label><input type="number" id="inCost" min="0" step="any" inputmode="decimal"></div>
         </div>
         <div class="row">
           <div><label>Date</label><input type="date" id="inDate"></div>
@@ -115,9 +167,14 @@
         <button class="btn" id="inBtn">Save stock in</button>
       </div>
       <div class="panel" id="adjPanel" style="display:none"><h2>Damage / loss / correction (owner)</h2>
-        <label>Item</label><select id="adjItem"></select>
+        <label>Item</label>
+        <div class="combo">
+          <input id="adjItemSearch" placeholder="Tap to search items..." autocomplete="off" enterkeyhint="done">
+          <div class="drop" id="adjDrop"></div>
+          <div class="selinfo" id="adjInfo">No item selected</div>
+        </div>
         <div class="row">
-          <div><label>Qty</label><input type="number" id="adjQty" min="0" step="any"></div>
+          <div><label>Qty</label><input type="number" id="adjQty" min="0" step="any" inputmode="decimal"></div>
           <div><label>Direction</label><select id="adjDir"><option value="OUT">Remove (OUT)</option><option value="IN">Add (IN)</option></select></div>
         </div>
         <label>Reason</label><input id="adjReason" placeholder="Damaged, expired, lost...">
@@ -130,7 +187,7 @@
         <div class="row">
           <div><label>Category</label><input id="exCat" list="catList" placeholder="Rent, transport...">
             <datalist id="catList"><option>Rent</option><option>Utilities</option><option>Transport</option><option>Salaries</option><option>Supplies</option><option>Marketing</option><option>Other</option></datalist></div>
-          <div><label>Amount</label><input type="number" id="exAmount" min="0" step="any"></div>
+          <div><label>Amount</label><input type="number" id="exAmount" min="0" step="any" inputmode="decimal"></div>
         </div>
         <div class="row">
           <div><label>Date</label><input type="date" id="exDate"></div>
@@ -159,12 +216,12 @@
           <div><label>Unit</label><input id="itUnit" placeholder="pcs, kg, box..."></div>
         </div>
         <div class="row">
-          <div><label>Unit cost</label><input type="number" id="itCost" min="0" step="any"></div>
-          <div><label>Selling price</label><input type="number" id="itPrice" min="0" step="any"></div>
+          <div><label>Unit cost</label><input type="number" id="itCost" min="0" step="any" inputmode="decimal"></div>
+          <div><label>Selling price</label><input type="number" id="itPrice" min="0" step="any" inputmode="decimal"></div>
         </div>
         <div class="row">
-          <div><label>Opening stock</label><input type="number" id="itOpen" min="0" step="any"></div>
-          <div><label>Reorder level</label><input type="number" id="itReorder" min="0" step="any"></div>
+          <div><label>Opening stock</label><input type="number" id="itOpen" min="0" step="any" inputmode="decimal"></div>
+          <div><label>Reorder level</label><input type="number" id="itReorder" min="0" step="any" inputmode="decimal"></div>
         </div>
         <button class="btn" id="itBtn">Add item</button>
       </div>
@@ -200,7 +257,7 @@ var token = localStorage.getItem('ss_token') || '';
 var USER = null;
 try { USER = JSON.parse(localStorage.getItem('ss_user') || 'null'); } catch (err) { USER = null; }
 
-var S = { items: [] };
+var S = { items: [], sel: { sell: null, stockin: null, adj: null } };
 
 function $(id) { return document.getElementById(id); }
 
@@ -319,7 +376,7 @@ function loadAll() {
   busy(true);
   return list('items', { filter: 'archived = false', sort: 'name', perPage: 500 }).then(function (res) {
     S.items = res.items;
-    fillSelects();
+    clearCombos();
     renderItems();
     renderCount();
     busy(false);
@@ -327,17 +384,85 @@ function loadAll() {
   }).catch(fail);
 }
 
-function fillSelects() {
-  ['sellItem', 'inItem', 'adjItem'].forEach(function (id) {
-    var sel = $(id);
-    var cur = sel.value;
-    sel.innerHTML = S.items.map(function (it) {
-      return '<option value="' + it.id + '" data-price="' + it.price + '">' + esc(it.name) + ' (' + it.stock_qty + ' ' + esc(it.unit || '') + ')</option>';
-    }).join('');
-    if (cur) sel.value = cur;
-  });
-  onSellItemChange();
+// ---------- item search combos ----------
+
+var COMBOS = {
+  sell: { input: $('sellItemSearch'), drop: $('sellDrop'), info: $('sellInfo') },
+  stockin: { input: $('inItemSearch'), drop: $('inDrop'), info: $('inInfo') },
+  adj: { input: $('adjItemSearch'), drop: $('adjDrop'), info: $('adjInfo') }
+};
+
+function comboMatches(q) {
+  q = (q || '').trim().toLowerCase();
+  var src = q ? S.items.filter(function (it) {
+    return (it.name || '').toLowerCase().indexOf(q) !== -1 ||
+      (it.category || '').toLowerCase().indexOf(q) !== -1;
+  }) : S.items;
+  return src.slice(0, 50);
 }
+
+function isLow(it) {
+  return Number(it.stock_qty) <= Number(it.reorder_level || 0);
+}
+
+function renderComboDrop(key) {
+  var cfg = COMBOS[key];
+  var opts = comboMatches(cfg.input.value);
+  cfg.drop.innerHTML = opts.length ? opts.map(function (it) {
+    return '<div class="opt" data-id="' + it.id + '"><span>' + esc(it.name) + (isLow(it) ? '<span class="badge">low</span>' : '') + '</span><span class="sub">' + it.stock_qty + ' ' + esc(it.unit || '') + ' \u00b7 ' + money(it.price) + '</span></div>';
+  }).join('') : '<div class="opt muted">No matching items</div>';
+  cfg.drop.classList.add('open');
+}
+
+function pickCombo(key, it) {
+  var cfg = COMBOS[key];
+  S.sel[key] = it;
+  cfg.input.value = it.name;
+  cfg.drop.classList.remove('open');
+  cfg.info.innerHTML = it.stock_qty + ' ' + esc(it.unit || '') + ' in stock \u00b7 price ' + money(it.price) + (isLow(it) ? ' \u00b7 <span class="warn">low stock</span>' : '');
+  if (key === 'sell') $('sellPrice').value = it.price || '';
+  if (key === 'stockin') $('inCost').value = it.unit_cost || '';
+}
+
+function clearCombos() {
+  Object.keys(COMBOS).forEach(function (key) {
+    S.sel[key] = null;
+    COMBOS[key].input.value = '';
+    COMBOS[key].info.textContent = 'No item selected';
+    COMBOS[key].drop.classList.remove('open');
+  });
+}
+
+Object.keys(COMBOS).forEach(function (key) {
+  var cfg = COMBOS[key];
+  cfg.input.addEventListener('focus', function () { renderComboDrop(key); });
+  cfg.input.addEventListener('input', function () {
+    S.sel[key] = null;
+    cfg.info.textContent = 'No item selected';
+    renderComboDrop(key);
+  });
+  cfg.input.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    var opts = comboMatches(cfg.input.value);
+    if (opts.length) pickCombo(key, opts[0]);
+    else cfg.drop.classList.remove('open');
+  });
+  cfg.drop.addEventListener('click', function (e) {
+    var opt = e.target.closest('.opt');
+    if (!opt || !opt.getAttribute('data-id')) return;
+    for (var i = 0; i < S.items.length; i++) {
+      if (S.items[i].id === opt.getAttribute('data-id')) { pickCombo(key, S.items[i]); return; }
+    }
+  });
+});
+
+document.addEventListener('click', function (e) {
+  Object.keys(COMBOS).forEach(function (key) {
+    var cfg = COMBOS[key];
+    if (!cfg.input.contains(e.target) && !cfg.drop.contains(e.target)) cfg.drop.classList.remove('open');
+  });
+});
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -369,9 +494,9 @@ function renderDashboard() {
     $('dProfit').textContent = money(salesTotal - costTotal - expTotal);
     $('dStock').textContent = money(stockValue);
 
-    var low = S.items.filter(function (it) { return it.stock_qty <= (it.reorder_level || 0); });
+    var low = S.items.filter(isLow);
     $('dLow').innerHTML = low.length
-      ? low.map(function (it) { return '<li><span>' + esc(it.name) + '</span><span class="warn">' + it.stock_qty + ' ' + esc(it.unit || '') + ' left</span></li>'; }).join('')
+      ? low.map(function (it) { return '<li><span>' + esc(it.name) + '</span><span class="warn">' + it.stock_qty + ' ' + esc(it.unit || '') + ' left \u00b7 reorder at ' + (it.reorder_level || 0) + '</span></li>'; }).join('')
       : '<li class="muted">All good.</li>';
 
     $('dRecentSales').innerHTML = res[2].items.length
@@ -390,18 +515,12 @@ function renderDashboard() {
 
 // ---------- forms ----------
 
-function onSellItemChange() {
-  var sel = $('sellItem');
-  var opt = sel.options[sel.selectedIndex];
-  if (opt) $('sellPrice').value = opt.getAttribute('data-price');
-}
-
 function submitSell() {
-  var itemId = $('sellItem').value, qty = $('sellQty').value;
-  if (!itemId || !qty) return toast('Choose an item and quantity', true);
+  var it = S.sel.sell, qty = $('sellQty').value;
+  if (!it || !qty) return toast('Choose an item and quantity', true);
   busy(true);
   create('sales', {
-    item: itemId,
+    item: it.id,
     qty: Number(qty),
     unit_price: $('sellPrice').value ? Number($('sellPrice').value) : 0,
     payment_method: $('sellPay').value,
@@ -414,11 +533,11 @@ function submitSell() {
 }
 
 function submitStockIn() {
-  var itemId = $('inItem').value, qty = $('inQty').value;
-  if (!itemId || !qty) return toast('Choose an item and quantity', true);
+  var it = S.sel.stockin, qty = $('inQty').value;
+  if (!it || !qty) return toast('Choose an item and quantity', true);
   busy(true);
   create('stock_in', {
-    item: itemId,
+    item: it.id,
     qty: Number(qty),
     unit_cost: $('inCost').value ? Number($('inCost').value) : 0,
     supplier: $('inSupplier').value,
@@ -431,11 +550,11 @@ function submitStockIn() {
 }
 
 function submitAdjust() {
-  var itemId = $('adjItem').value, qty = $('adjQty').value;
-  if (!itemId || !qty) return toast('Choose an item and quantity', true);
+  var it = S.sel.adj, qty = $('adjQty').value;
+  if (!it || !qty) return toast('Choose an item and quantity', true);
   busy(true);
   create('adjustments', {
-    item: itemId,
+    item: it.id,
     qty: Number(qty),
     direction: $('adjDir').value,
     reason: $('adjReason').value,
@@ -485,7 +604,7 @@ function submitItem() {
 function renderCount() {
   $('countTable').innerHTML = '<tr><th>Item</th><th>System</th><th>Counted</th></tr>' +
     S.items.map(function (it) {
-      return '<tr><td>' + esc(it.name) + '</td><td>' + it.stock_qty + '</td><td><input type="number" min="0" step="any" data-item="' + it.id + '" style="width:90px"></td></tr>';
+      return '<tr><td>' + esc(it.name) + (isLow(it) ? '<span class="badge">low</span>' : '') + '</td><td>' + it.stock_qty + '</td><td><input type="number" min="0" step="any" inputmode="decimal" data-item="' + it.id + '" style="width:90px"></td></tr>';
     }).join('');
 }
 
@@ -513,7 +632,7 @@ function submitCount() {
 function renderItems() {
   $('itemTable').innerHTML = '<tr><th>Name</th><th>Stock</th><th>Price</th><th>Cost</th></tr>' +
     S.items.map(function (it) {
-      return '<tr><td>' + esc(it.name) + '</td><td>' + it.stock_qty + ' ' + esc(it.unit || '') + '</td><td>' + money(it.price) + '</td><td>' + money(it.unit_cost) + '</td></tr>';
+      return '<tr><td>' + esc(it.name) + (isLow(it) ? '<span class="badge">low</span>' : '') + '</td><td>' + it.stock_qty + ' ' + esc(it.unit || '') + '</td><td>' + money(it.price) + '</td><td>' + money(it.unit_cost) + '</td></tr>';
     }).join('');
 }
 
@@ -556,7 +675,6 @@ $('nav').addEventListener('click', function (e) {
   $('tab-' + e.target.getAttribute('data-tab')).classList.add('active');
 });
 
-$('sellItem').addEventListener('change', onSellItemChange);
 $('sellBtn').addEventListener('click', submitSell);
 $('inBtn').addEventListener('click', submitStockIn);
 $('adjBtn').addEventListener('click', submitAdjust);
@@ -564,6 +682,10 @@ $('exBtn').addEventListener('click', submitExpense);
 $('itBtn').addEventListener('click', submitItem);
 $('countBtn').addEventListener('click', submitCount);
 $('repDate').addEventListener('change', function () { renderReport().catch(fail); });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(function () {});
+}
 
 if (token && USER) { showApp(); } else { showLogin(); }
 </script>

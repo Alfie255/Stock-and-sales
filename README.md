@@ -37,8 +37,9 @@ schema.json            database schema (import once through the admin UI)
 - **Stock In** — goods received, auto-increments stock, updates the latest unit cost; owner-only damage/loss adjustments.
 - **Expenses** — categorized daily expense log.
 - **Stock count** — enter counted quantities against system stock; variances are logged and corrections applied atomically (single transaction).
-- **Items** — product list with live stock levels; owner can add items.
+- **Items** — product list with live stock levels and low-stock badges; owner can add items.
 - **Reports** — any day's sales, cost of goods, expenses, net profit, and a per-staff sales breakdown.
+- **Mobile-first UI** — bottom tab bar on phones, number keypads for qty/price fields, searchable item picker with live stock and price, dark mode, and PWA install ("Add to Home Screen").
 
 ## Data & backups
 
